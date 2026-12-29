@@ -15,4 +15,5 @@ Multi-table SQL data modeling and interactive executive reporting in Databricks 
 ## AI/BI Setup Notes
 - Add clear column descriptions and business glossary notes so Genie/self-service users don't mix `orders.amount` with `opportunities.amount`.
 
+[SQL_Notebook.html](https://github.com/user-attachments/files/36989673/SQL_Notebook.html)
 
