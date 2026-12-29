@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Databricks Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #1b2028;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background-color: #ffffff;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #e1e4e8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .dashboard-container {
+      flex: 1;
+      width: 100%;
+      padding: 1rem;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 8px;
+      background-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Project Analytics Dashboard</h1>
+    <span style="font-size: 0.85rem; color: #586069;">Powered by Databricks</span>
+  </header>
+
+  <main class="dashboard-container">
+    <!-- Replace the src URL below with your Databricks AI/BI Dashboard Embed URL -->
+    <iframe
+  src="https://dbc-8ceb1ec2-71c8.cloud.databricks.com/embed/dashboardsv3/01f2024797411d3eb20b2940dc3b4faf?o=7474653145812587"
+  width="100%"
+  height="600"
+  frameborder="0">
+</iframe>
+  </main>
+
+</body>
+</html>
