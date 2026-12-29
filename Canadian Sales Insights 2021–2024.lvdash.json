@@ -1,0 +1,716 @@
+{
+  "datasets": [
+    {
+      "name": "1b611c16",
+      "displayName": "Top Ten Customers By Order Volume And Sales Amount",
+      "queryLines": [
+        "SELECT o.customerid,\n",
+        "       c.customername,\n",
+        "       COUNT(*) AS order_count,\n",
+        "       SUM(o.orderamt) AS total_order_amount\n",
+        "FROM databricks_simulated_canada_sales_and_opportunities_data.v01.orders o\n",
+        "LEFT JOIN databricks_simulated_canada_sales_and_opportunities_data.v01.customers c\n",
+        "  ON o.customerid = c.customerid\n",
+        "GROUP BY o.customerid, c.customername\n",
+        "ORDER BY order_count DESC\n",
+        "LIMIT 10"
+      ]
+    },
+    {
+      "name": "d301f03e",
+      "displayName": "Total Orders Annually",
+      "queryLines": [
+        "SELECT \n",
+        "  YEAR(`orderdate`) AS order_year,\n",
+        "  MONTH(`orderdate`) AS order_month,\n",
+        "  SUM(`orderamt`) AS total_order_amount\n",
+        "FROM \n",
+        "  `databricks_simulated_canada_sales_and_opportunities_data`.`v01`.`orders`\n",
+        "GROUP BY \n",
+        "  YEAR(`orderdate`), \n",
+        "  MONTH(`orderdate`)\n",
+        "ORDER BY \n",
+        "\n",
+        "  total_order_amount DESC"
+      ]
+    },
+    {
+      "name": "f8d4ca74",
+      "displayName": "Best Sale per Sales Rep (2024)",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT o.salesrep,\n       o.orderid,\n       o.orderdate,\n       c.customername,\n       o.productid,\n       o.quantity,\n       o.orderamt\nFROM databricks_simulated_canada_sales_and_opportunities_data.v01.orders o\nLEFT JOIN databricks_simulated_canada_sales_and_opportunities_data.v01.customers c\n  ON o.customerid = c.customerid\nWHERE YEAR(o.orderdate) = 2024\nQUALIFY ROW_NUMBER() OVER (PARTITION BY o.salesrep ORDER BY o.orderamt DESC) = 1\nORDER BY o.orderamt DESC",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          }
+        ]
+      }
+    },
+    {
+      "name": "top10_revenue_province_customer_rep",
+      "displayName": "Top 10 by Revenue (Province, Customer, Rep)",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT c.province,\n       c.customername,\n       o.salesrep,\n       SUM(o.quantity) AS products_sold,\n       SUM(o.orderamt) AS revenue,\n       COUNT(*) AS order_count\nFROM databricks_simulated_canada_sales_and_opportunities_data.v01.orders o LEFT JOIN databricks_simulated_canada_sales_and_opportunities_data.v01.customers c\n  ON o.customerid = c.customerid\nGROUP BY c.province, c.customername, o.salesrep ORDER BY revenue DESC LIMIT 10",
+        "dimensions": [
+          {
+            "name": "province",
+            "expr": "province",
+            "displayName": "Province"
+          },
+          {
+            "name": "customername",
+            "expr": "customername",
+            "displayName": "Customer"
+          },
+          {
+            "name": "salesrep",
+            "expr": "salesrep",
+            "displayName": "Sales Rep"
+          }
+        ],
+        "measures": [
+          {
+            "name": "products_sold",
+            "expr": "SUM(products_sold)",
+            "displayName": "Products Sold"
+          },
+          {
+            "name": "revenue",
+            "expr": "SUM(revenue)",
+            "displayName": "Revenue",
+            "format": {
+              "type": "currency",
+              "currencyCode": "USD",
+              "abbreviation": "compact"
+            }
+          },
+          {
+            "name": "order_count",
+            "expr": "SUM(order_count)",
+            "displayName": "Orders"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "ff2b5206",
+      "displayName": "Company Purchase Insights",
+      "layout": [
+        {
+          "widget": {
+            "name": "total-orders-placed",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1b611c16",
+                  "fields": [
+                    {
+                      "name": "sum(order_count)",
+                      "expression": "SUM(`order_count`)"
+                    },
+                    {
+                      "name": "customername",
+                      "expression": "`customername`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Orders Placed by Top 10 Companies 2021-2024",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#FDD78A"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(order_count)",
+                  "displayName": "Total Orders",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "customername",
+                  "displayName": "Company",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "total-units-ordered-top-10-customers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1b611c16",
+                  "fields": [
+                    {
+                      "name": "sum(total_order_amount)",
+                      "expression": "SUM(`total_order_amount`)"
+                    },
+                    {
+                      "name": "customername",
+                      "expression": "`customername`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Order Costs of Top 10 Companies 2021-2024",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 2
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_order_amount)",
+                  "axis": {
+                    "title": "Order Cost"
+                  },
+                  "displayName": "Order Costs",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "customername",
+                  "displayName": "Company",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "35bb30d3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1b611c16",
+                  "fields": [
+                    {
+                      "name": "customername",
+                      "expression": "`customername`"
+                    },
+                    {
+                      "name": "sum(order_count)",
+                      "expression": "SUM(`order_count`)"
+                    },
+                    {
+                      "name": "sum(total_order_amount)",
+                      "expression": "SUM(`total_order_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "Order Count vs Amount Spent by Company"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "shape": "circle",
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 2
+                  }
+                ],
+                "size": 0
+              },
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(order_count)",
+                  "displayName": "Order Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_order_amount)",
+                  "displayName": "Amount Spent",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": false
+                },
+                "extra": [
+                  {
+                    "fieldName": "customername",
+                    "displayName": "Company"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "5a287e65",
+      "displayName": "Annual Sales Profit",
+      "layout": [
+        {
+          "widget": {
+            "name": "209caa56",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d301f03e",
+                  "fields": [
+                    {
+                      "name": "order_year",
+                      "expression": "`order_year`"
+                    },
+                    {
+                      "name": "sum(total_order_amount)",
+                      "expression": "SUM(`total_order_amount`)"
+                    },
+                    {
+                      "name": "order_month",
+                      "expression": "`order_month`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "Monthly Sales by Year"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "lineShape": "linear",
+                "marker": {
+                  "shape": "circle"
+                }
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "order_month",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_order_amount)",
+                  "displayName": "Sales",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "order_year",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "displayName": "Year",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "y-min-and-max"
+                  },
+                  "show": true,
+                  "text": {
+                    "fieldName": "sum(total_order_amount)",
+                    "format": {
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      },
+                      "type": "number-plain"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "8c1d777f",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d301f03e",
+                  "fields": [
+                    {
+                      "name": "order_year",
+                      "expression": "`order_year`"
+                    },
+                    {
+                      "name": "sum(total_order_amount)",
+                      "expression": "SUM(`total_order_amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "Total Order Amount by Year"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 5
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "order_year",
+                  "displayName": "Year",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_order_amount)",
+                  "displayName": "Total Order Amount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "a3618a6b",
+      "displayName": "Revenue by Sales Agent",
+      "layout": [
+        {
+          "widget": {
+            "name": "top10-revenue-province-customer-rep",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "top10_revenue_province_customer_rep",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "customername",
+                      "expression": "`customername`"
+                    },
+                    {
+                      "name": "salesrep",
+                      "expression": "`salesrep`"
+                    },
+                    {
+                      "name": "measure(revenue)",
+                      "expression": "MEASURE(`revenue`)"
+                    },
+                    {
+                      "name": "measure(products_sold)",
+                      "expression": "MEASURE(`products_sold`)"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top 10 Revenue: Province, Company &amp; Rep 2021-2024\t",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "province"
+                  },
+                  {
+                    "fieldName": "customername",
+                    "displayName": "Company"
+                  },
+                  {
+                    "fieldName": "salesrep"
+                  },
+                  {
+                    "fieldName": "measure(revenue)"
+                  },
+                  {
+                    "fieldName": "measure(products_sold)"
+                  },
+                  {
+                    "fieldName": "measure(order_count)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "fa1ac767",
+      "displayName": "Best Sales of 2024",
+      "layout": [
+        {
+          "widget": {
+            "name": "7a128585",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f8d4ca74",
+                  "fields": [
+                    {
+                      "name": "productid",
+                      "expression": "`productid`"
+                    },
+                    {
+                      "name": "sum(orderamt)",
+                      "expression": "SUM(`orderamt`)"
+                    },
+                    {
+                      "name": "salesrep",
+                      "expression": "`salesrep`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "Highest Product Sale per Sales Rep (2024)"
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#C47BD5"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(orderamt)",
+                  "displayName": "Highest Sale",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "salesrep",
+                  "displayName": "Sales Rep",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "productid"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  },
+  "bookmarks": [
+    {
+      "name": "bf0689ed",
+      "displayName": "Unnamed bookmark 1"
+    },
+    {
+      "name": "2f493c05",
+      "displayName": "Unnamed bookmark"
+    }
+  ]
+}
