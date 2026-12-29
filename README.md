@@ -17,3 +17,5 @@ Multi-table SQL data modeling and interactive executive reporting in Databricks 
 
 [SQL_Notebook.html](https://github.com/user-attachments/files/36989673/SQL_Notebook.html)
 
+[Canadian Sales Insights 2021–2024.pdf](https://github.com/user-attachments/files/36989779/Canadian.Sales.Insights.2021.2024.pdf)
+
